@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#102538"><meta name="description" content="Slope Rush — endless downhill sledding.">
-<link rel="manifest" href="manifest.webmanifest"><title>Slope Rush 1.2</title>
+<link rel="manifest" href="manifest.webmanifest"><title>Slope Rush 1.3</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102538;color:#f5fbff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
 #app{position:relative;width:100%;height:100%;max-width:560px;margin:auto;overflow:hidden;background:#c9e2ed}
@@ -23,14 +23,14 @@ button{border:0;border-radius:13px;padding:14px 18px;font:800 15px system-ui;cur
 </style></head><body><main id="app">
 <canvas id="game"></canvas>
 <div class="hud hidden" id="hud"><div class="stat"><small>DISTANCE</small><strong><span id="distance">0</span> m</strong></div><div class="stat" style="text-align:right"><small>BEST</small><strong><span id="bestHud">0</span> m</strong></div></div>
-<div class="overlay" id="home"><section class="panel"><div class="logo">SLOPE<span>RUSH</span></div><div class="tag">Ride the rolling mountain. Hear the snow. Feel every landing.</div><button class="primary" id="play">START SLEDding</button><div class="best">PERSONAL BEST &nbsp;<b id="bestHome">0 m</b></div><div class="actions"><button class="secondary" id="soundToggle">SOUND EFFECTS: ON</button><button class="secondary" id="hapticToggle">VIBRATION: ON</button><button class="secondary" id="historyBtn">SCORE HISTORY</button></div><div class="help">Drag left or right to steer.<br>Ride the rises and drops. Jump over rocks. Avoid trees.</div></section></div>
+<div class="overlay" id="home"><section class="panel"><div class="logo">SLOPE<span>RUSH</span></div><div class="tag">Ride the rolling mountain. Spot ramps. Choose your jump.</div><button class="primary" id="play">START SLEDding</button><div class="best">PERSONAL BEST &nbsp;<b id="bestHome">0 m</b></div><div class="actions"><button class="secondary" id="soundToggle">SOUND EFFECTS: ON</button><button class="secondary" id="hapticToggle">VIBRATION: ON</button><button class="secondary" id="historyBtn">SCORE HISTORY</button></div><div class="help">Drag left or right to steer.<br>Double-tap anywhere, anytime to jump. Ramps launch you automatically.<br>Clear rocks in the air. Avoid trees.</div></section></div>
 <div class="overlay hidden" id="gameover"><section class="panel"><div class="logo" style="font-size:36px">WIPE<span>OUT!</span></div><div class="tag">The mountain wins this round.</div><div style="font-size:11px;color:#b4cbd8;letter-spacing:.13em">DISTANCE TRAVELLED</div><div style="font-size:47px;font-weight:950;margin:3px 0 7px"><span id="finalDistance">0</span><small style="font-size:18px"> m</small></div><div class="best" id="newBest"></div><div class="actions"><button class="primary" id="retry">RIDE AGAIN</button><button class="secondary" id="homeBtn">HOME</button></div></section></div>
 <div class="overlay hidden" id="history"><section class="panel"><div class="logo" style="font-size:34px">YOUR <span>RUNS</span></div><div class="tag">Recent downhill distances</div><ul class="list" id="historyList"></ul><div class="best" id="historyEmpty">Your first run is waiting.</div><div class="actions"><button class="secondary" id="closeHistory">BACK</button></div></section></div><div id="toast">Drag to steer</div></main>
 <script>
 (()=>{
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
-const KEY='slopeRushScores_v1';let W=0,H=0,dpr=1,state='home',last=0,time=0,dist=0,best=0,player=.5,target=.5,obstacles=[],spawn=0,particles=[],pointer=false,curveSeed=0,jump=0,jumpPhase=0,crashFlash=0,audioOn=true,hapticsOn=true,audioCtx=null,ambience=null,ambienceGain=null,lastNearMiss=0;
+const KEY='slopeRushScores_v1';let W=0,H=0,dpr=1,state='home',last=0,time=0,dist=0,best=0,player=.5,target=.5,obstacles=[],ramps=[],spawn=0,rampSpawn=4,particles=[],pointer=false,curveSeed=0,jump=0,jumpTimer=0,jumpPhase=0,crashFlash=0,audioOn=true,hapticsOn=true,audioCtx=null,ambience=null,ambienceGain=null,lastNearMiss=0,lastTap=0,rampCue=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const scores=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]').filter(x=>Number.isFinite(x.distance))}catch{return[]}};
 function updateBest(){best=scores().reduce((m,s)=>Math.max(m,s.distance),0);$('bestHome').textContent=best.toLocaleString()+' m';$('bestHud').textContent=best.toLocaleString()}
@@ -39,11 +39,12 @@ function resize(){let r=canvas.getBoundingClientRect();W=r.width;H=r.height;dpr=
 window.addEventListener('resize',resize);resize();updateBest();
 const horizon=()=>H*.30;
 function terrainOffset(z){
- // Rolling elevation travels toward the rider; the horizon stays stable.
- const phase=time*1.05-z*5.4;
- return (Math.sin(phase)+.32*Math.sin(phase*1.75+1.1))*H*.027*z;
+ // Broad, slow mountain rollers move toward the rider; amplitude grows in the foreground.
+ const phase=time*.62-z*3.25;
+ const wave=Math.sin(phase)+.38*Math.sin(phase*1.72+1.15);
+ return wave*H*.052*z;
 }
-function playerY(){return H*.805+terrainOffset(.72)-jump*H*.15;}
+function playerY(){return H*.805+terrainOffset(.72)-jump*H*.23;}
 function bend(z){ // flowing turns in the mountain path; strongest near the rider
  return Math.sin(time*.34+z*3.0+curveSeed)*.12*z + Math.sin(time*.19+z*6.2)*.035*z;
 }
@@ -81,7 +82,7 @@ function updateAudio(){
   ambience.filter.frequency.setTargetAtTime(380+speed*13,audioCtx.currentTime,.2);
  }
 }
-function start(){initAudio();state='playing';time=0;dist=0;player=.5;target=.5;obstacles=[];particles=[];spawn=.8;jump=0;jumpPhase=0;crashFlash=0;last=performance.now();['home','gameover','history'].forEach(id=>$(id).classList.add('hidden'));$('hud').classList.remove('hidden');$('distance').textContent='0';$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,1400);requestAnimationFrame(loop)}
+function start(){initAudio();state='playing';time=0;dist=0;player=.5;target=.5;obstacles=[];ramps=[];particles=[];spawn=.8;rampSpawn=3.8;jump=0;jumpTimer=0;jumpPhase=0;lastTap=0;rampCue=0;crashFlash=0;last=performance.now();['home','gameover','history'].forEach(id=>$(id).classList.add('hidden'));$('hud').classList.remove('hidden');$('distance').textContent='0';$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,1400);requestAnimationFrame(loop)}
 function finish(){if(state!=='playing')return;sound('crash');vibrate([90,45,140]);if(ambienceGain&&audioCtx)ambienceGain.gain.setTargetAtTime(0,audioCtx.currentTime,.08);state='gameover';const n=Math.floor(dist),old=best;saveScore(n);$('finalDistance').textContent=n.toLocaleString();$('newBest').textContent=n>old?'✦ NEW PERSONAL BEST!':'PERSONAL BEST: '+best.toLocaleString()+' m';$('hud').classList.add('hidden');$('gameover').classList.remove('hidden')}
 function spawnObstacle(){let lane=.12+Math.random()*.76;obstacles.push({lane,z:0,type:Math.random()<.67?'tree':'rock',w:.8+Math.random()*.35})}
 function addSnow(x,y,n){for(let i=0;i<n;i++)particles.push({x:x+(Math.random()-.5)*12,y:y+Math.random()*8,vx:(Math.random()-.5)*65,vy:35+Math.random()*90,life:.25+Math.random()*.35})}
@@ -105,9 +106,18 @@ function drawObstacle(o){const p=project(o),s=p.scale*o.w;ctx.save();ctx.transla
  ctx.fillStyle='#4b657255';ctx.beginPath();ctx.ellipse(0,7*s,19*s,6*s,0,0,Math.PI*2);ctx.fill();
  if(o.type==='tree'){drawPine(0,-8*s, s*1.05)}else{ctx.fillStyle='#718994';ctx.beginPath();ctx.moveTo(-19*s,7*s);ctx.lineTo(-13*s,-10*s);ctx.lineTo(1*s,-18*s);ctx.lineTo(18*s,-3*s);ctx.lineTo(15*s,8*s);ctx.closePath();ctx.fill();ctx.fillStyle='#c5d9df';ctx.beginPath();ctx.moveTo(-8*s,-8*s);ctx.lineTo(1*s,-18*s);ctx.lineTo(9*s,-5*s);ctx.closePath();ctx.fill()}
  ctx.restore();return p}
+function drawRamp(o){
+ const r=road(o.z),y=r.y,depth=7+o.z*18;
+ ctx.save();ctx.globalAlpha=.95;
+ // A broad, unmistakable snow kicker spanning most of the rideable track.
+ ctx.fillStyle='#a9c7d2';ctx.beginPath();ctx.moveTo(r.left+8,y+2);ctx.lineTo(r.right-8,y+2);ctx.lineTo(r.right-18,y-depth);ctx.lineTo(r.left+18,y-depth);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f8ffff';ctx.beginPath();ctx.moveTo(r.left+18,y-depth);ctx.lineTo(r.right-18,y-depth);ctx.lineTo(r.right-24,y-depth+5);ctx.lineTo(r.left+24,y-depth+5);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#65bfd1';ctx.lineWidth=2+o.z*2;ctx.beginPath();ctx.moveTo(r.left+22,y-depth+4);ctx.lineTo(r.right-22,y-depth+4);ctx.stroke();
+ ctx.restore();
+}
 function drawRider(dt){const r=road(1),x=r.left+player*(r.right-r.left),y=playerY()-jump*H*.13;
  // snow spray trails
- ctx.fillStyle='#ffffff9c';ctx.beginPath();ctx.ellipse(x,y+25,25,8,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=jump>.12?'#5d788044':'#ffffff9c';ctx.beginPath();ctx.ellipse(x,playerY()+25,25*(1-jump*.22),8*(1-jump*.25),0,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#b6d7e3';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-17,y+12);ctx.lineTo(x-25,y+35);ctx.moveTo(x+17,y+12);ctx.lineTo(x+25,y+35);ctx.stroke();
  ctx.save();ctx.translate(x,y);ctx.rotate(clamp((target-player)*1.6,-.32,.32));
  // sled, boots, jacket, helmet: readable silhouette
@@ -121,7 +131,8 @@ function drawRider(dt){const r=road(1),x=r.left+player*(r.right-r.left),y=player
 function render(dt){background(dt);
  // ridge / bump bands provide slope depth and terrain movement
  for(let i=0;i<4;i++){let z=((i/4+time*.28)%1),r=road(z);ctx.strokeStyle='#ffffff65';ctx.lineWidth=1+z*2;ctx.beginPath();ctx.moveTo(r.left+8,r.y);ctx.quadraticCurveTo(r.center,r.y+z*7,r.right-8,r.y);ctx.stroke()}
- obstacles.sort((a,b)=>a.z-b.z).forEach(drawObstacle);drawRider(dt);
+ ramps.sort((a,b)=>a.z-b.z).forEach(drawRamp);obstacles.sort((a,b)=>a.z-b.z).forEach(drawObstacle);drawRider(dt);
+ if(rampCue>0){ctx.save();ctx.textAlign='center';ctx.font='900 14px system-ui';ctx.fillStyle='#10384b';ctx.fillText('RAMP AHEAD · AUTO JUMP',W/2,H*.19);ctx.restore();}
  particles.forEach(p=>{ctx.globalAlpha=clamp(p.life*2,0,1);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
  if(crashFlash>0){ctx.fillStyle=`rgba(255,255,255,${crashFlash*.35})`;ctx.fillRect(0,0,W,H)}
 }
@@ -132,16 +143,23 @@ function update(dt){
  player+=(target-player)*Math.min(1,dt*8);
  const roadNow=road(1); // stay within mountain banks
  const edge=clamp((player-.5)*2,-1,1);if(player<.015||player>.985)finish();
- // Rolling mountain profile creates periodic crests and short, real airborne moments.
- const previousJump=jump;
- jumpPhase+=dt*(.72+speed*.22);
- const crest=Math.sin(jumpPhase*1.15);
- jump=crest>.91?clamp((crest-.91)*10,0,1):0;
- if(previousJump<.12&&jump>=.12){sound('jump');vibrate(22)}
- if(previousJump>.2&&jump===0){sound('land');vibrate([24,28,38])}
+ // A visible ramp controls every jump. The player may double-tap in its approach window;
+ // otherwise the sled follows the ramp and launches naturally.
+ if(jumpTimer>0){jumpTimer=Math.max(0,jumpTimer-dt);jump= Math.sin((1-jumpTimer/.88)*Math.PI/2);if(jumpTimer===0){jump=0;sound('land');vibrate([24,28,38])}}
+ rampCue=ramps.some(r=>r.z>.34&&r.z<.78)?1:0;
+ for(const r of ramps){
+   r.z+=dt*speed*.72;
+   if(!r.launched&&r.z>=.72){
+     r.launched=true;
+     // A ramp creates its own automatic launch; it does not depend on player input.
+     if(jumpTimer<=0){jumpTimer=.88;jump=0;sound('jump');vibrate(28)}
+   }
+ }
+ ramps=ramps.filter(r=>r.z<1.12);
  updateAudio();
- // spawn rate increases with speed and distance
- spawn-=dt;if(spawn<=0){spawnObstacle();spawn=Math.max(.42,1.12-time*.0045)+Math.random()*.22}
+ // spawn rate increases with speed and distance; ramps arrive regularly with breathing room.
+ spawn-=dt;if(spawn<=0){spawnObstacle();spawn=Math.max(.38,1.02-time*.0048)+Math.random()*.2}
+ rampSpawn-=dt;if(rampSpawn<=0){ramps.push({z:0,launched:false});rampSpawn=7.5+Math.random()*4.5}
  for(const o of obstacles)o.z+=dt*speed*.72;
  // Collision is evaluated exactly at the rider's depth, using the same perspective projection used to draw obstacles.
  const playerScreenX=roadNow.left+player*(roadNow.right-roadNow.left);
@@ -153,7 +171,15 @@ function update(dt){
 }
 function loop(now){if(state!=='playing')return;let dt=Math.min((now-last)/1000,.04);last=now;update(dt);render(dt);if(state==='playing')requestAnimationFrame(loop)}
 function steer(e){const rect=canvas.getBoundingClientRect();const r=road(1);const px=clamp((e.clientX-rect.left)/rect.width,0,1);const normalized=(px*W-r.left)/(r.right-r.left);target=clamp(normalized,.025,.975)}
-canvas.addEventListener('pointerdown',e=>{if(state==='playing'){pointer=true;canvas.setPointerCapture(e.pointerId);steer(e)}});canvas.addEventListener('pointermove',e=>{if(pointer&&state==='playing')steer(e)});canvas.addEventListener('pointerup',()=>pointer=false);canvas.addEventListener('pointercancel',()=>pointer=false);
+canvas.addEventListener('pointerdown',e=>{if(state==='playing'){
+ const now=performance.now();
+ if(now-lastTap<340){
+   // Voluntary jump is always available, whether a ramp is present or not.
+   jumpTimer=Math.max(jumpTimer,.88);jump=0;sound('jump');vibrate(34);
+   lastTap=0;
+ }else lastTap=now;
+ pointer=true;canvas.setPointerCapture(e.pointerId);steer(e)
+}});canvas.addEventListener('pointermove',e=>{if(pointer&&state==='playing')steer(e)});canvas.addEventListener('pointerup',()=>pointer=false);canvas.addEventListener('pointercancel',()=>pointer=false);
 function history(){let a=scores();$('historyList').innerHTML='';a.forEach((s,i)=>{let li=document.createElement('li'),d=new Date(s.date);li.innerHTML='<span>Run '+(i+1)+' · '+d.toLocaleDateString()+'</span><em>'+Math.floor(s.distance).toLocaleString()+' m</em>';$('historyList').appendChild(li)});$('historyEmpty').classList.toggle('hidden',a.length>0);$('history').classList.remove('hidden')}
 $('soundToggle').onclick=()=>{audioOn=!audioOn;$('soundToggle').textContent='SOUND EFFECTS: '+(audioOn?'ON':'OFF');if(audioOn)initAudio();else if(ambienceGain&&audioCtx)ambienceGain.gain.setTargetAtTime(0,audioCtx.currentTime,.08)};
 $('hapticToggle').onclick=()=>{hapticsOn=!hapticsOn;$('hapticToggle').textContent='VIBRATION: '+(hapticsOn?'ON':'OFF');if(hapticsOn)vibrate(18)};
