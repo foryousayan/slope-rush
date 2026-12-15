@@ -23,13 +23,13 @@ button{border:0;border-radius:13px;padding:14px 18px;font:800 15px system-ui;cur
 .help{margin-top:15px;color:#a9c1ce;font-size:12px;line-height:1.55}.hidden{display:none!important}
 .list{margin:14px 0 0;padding:0;list-style:none;text-align:left;max-height:220px;overflow:auto}.list li{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #ffffff15;font-size:14px}.list em{font-style:normal;color:#a6d8e6;font-variant-numeric:tabular-nums}
 #toast{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:3;background:#102b3be8;border:1px solid #ffffff2a;padding:8px 13px;border-radius:99px;color:#eaf8fc;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
-
+#jumpHint{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2;background:#102b3bd9;border:1px solid #ffffff45;padding:9px 15px;border-radius:99px;font-size:12px;font-weight:800;pointer-events:none}
 @media(min-width:620px){#app{height:min(100dvh,920px);border-radius:18px;box-shadow:0 20px 80px #0008}}
 </style>
 </head>
 <body><main id="app">
 <div class="hud hidden" id="hud"><div class="stat"><small>DISTANCE</small><strong><span id="distance">0</span> m</strong></div><div class="stat" style="text-align:right"><small>BEST</small><strong><span id="bestHud">0</span> m</strong></div></div>
-
+<div id="jumpHint" class="hidden">DOUBLE-TAP ANYWHERE TO JUMP</div>
 <div id="toast"></div>
 <div class="overlay" id="home"><section class="panel"><div class="logo">SLOPE<span>RUSH</span></div><div class="tag">A proper 3D downhill run. Find your line, ride the terrain and jump your way through the mountain.</div><button class="primary" id="play">START SLEDding</button><div class="best">PERSONAL BEST &nbsp;<b id="bestHome">0 m</b></div><div class="actions"><button class="secondary" id="historyBtn">RUN HISTORY</button><button class="secondary" id="soundBtn">SOUND: ON</button><button class="secondary" id="vibeBtn">VIBRATION: ON</button></div><div class="help">Drag left/right to steer. Double-tap anywhere to jump at any time. Ramps launch you automatically. Rocks can be jumped; trees cannot.</div></section></div>
 <div class="overlay hidden" id="gameover"><section class="panel"><div class="logo">RUN <span>OVER</span></div><div class="tag" id="resultText">You travelled 0 metres.</div><button class="primary" id="again">RIDE AGAIN</button><div class="actions"><button class="secondary" id="homeBtn">HOME</button></div></section></div>
@@ -53,26 +53,12 @@ function init(){
  scene.add(new THREE.HemisphereLight(0xeaf8ff,0x718b9b,2.0));
  const sun=new THREE.DirectionalLight(0xfff5df,2.2);sun.position.set(-35,65,25);scene.add(sun);
  // distant alpine peaks
- for(let i=0;i<13;i++){
-   const g=new THREE.IcosahedronGeometry(1,3),p=g.attributes.position;
-   for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j),z=p.getZ(j);const n=1+.12*Math.sin(x*8+i)+.08*Math.cos(z*11+i*2);p.setXYZ(j,x*n,y*n,z*n)}
-   g.computeVertexNormals();
-   const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:i%3?0xd8eaf0:0xc6dce6,roughness:1,flatShading:false}));
-   m.scale.set(24+Math.random()*20,15+Math.random()*13,12+Math.random()*8);
-   m.position.set((i-6)*36,-1,-155-Math.random()*20);scene.add(m);
- }
+ for(let i=0;i<15;i++){const h=24+Math.random()*35, g=new THREE.ConeGeometry(18+Math.random()*12,h,5);const m=new THREE.Mesh(g,mat(i%3?0xd8eaf0:0xc6dce6));m.position.set((i-7)*30,h/2-8,-155-Math.random()*25);scene.add(m)}
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,650),mat(0xddebf0));ground.rotation.x=-Math.PI/2;ground.position.set(0,-7,-180);scene.add(ground);
  // continuous track geometry regenerated around the moving player
  const geo=new THREE.BufferGeometry(),count=190,verts=new Float32Array((count+1)*2*3),idx=[];
  for(let i=0;i<count;i++){let a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
  geo.setIndex(idx);geo.setAttribute('position',new THREE.BufferAttribute(verts,3));track=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xf7fcff,roughness:.95,side:THREE.DoubleSide}));scene.add(track);
- // Rolling snowbanks on both sides of the trail; rebuilt relative to the moving rider.
- const sideMat=new THREE.MeshStandardMaterial({color:0xdcebf0,roughness:1,side:THREE.DoubleSide});
- function makeBank(){const nx=48,nw=12,verts=new Float32Array((nx+1)*(nw+1)*3),idx=[];
-   for(let iz=0;iz<nx;iz++)for(let ix=0;ix<nw;ix++){const a=iz*(nw+1)+ix;idx.push(a,a+1,a+nw+1,a+1,a+nw+2,a+nw+1)}
-   const geo=new THREE.BufferGeometry();geo.setIndex(idx);geo.setAttribute('position',new THREE.BufferAttribute(verts,3));const mesh=new THREE.Mesh(geo,sideMat);scene.add(mesh);return mesh}
- const banks=[makeBank(),makeBank()];
- window.__slopeBanks=banks;
  player=new THREE.Group();sled=new THREE.Group();player.add(sled);
  const board=new THREE.Mesh(new THREE.BoxGeometry(1.15,.16,2.6),sledMat);board.position.y=.25;sled.add(board);
  const nose=new THREE.Mesh(new THREE.ConeGeometry(.58,.42,4),trimMat);nose.rotation.x=-Math.PI/2;nose.position.set(0,.26,-1.38);sled.add(nose);
@@ -85,102 +71,48 @@ function init(){
  const shadowGeo=new THREE.CircleGeometry(.8,20),shadowMat=new THREE.MeshBasicMaterial({color:0x496575,transparent:true,opacity:.25,depthWrite:false});shadow=new THREE.Mesh(shadowGeo,shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.y=.03;scene.add(shadow);
  makeTrees();makeSnow();resize();window.addEventListener('resize',resize);clock=new THREE.Clock();animate();
 }
-function center(z){return Math.sin(z*.0065)*7.2+Math.sin(z*.015+1.1)*2.4}
-function elevation(z){return 5.2*Math.sin(z*.012)+2.1*Math.sin(z*.027+1.4)+.8*Math.sin(z*.047+.6)}
+function center(z){return Math.sin(z*.009)*10+Math.sin(z*.022+1.1)*3.2}
+function elevation(z){return 2.8*Math.sin(z*.018)+1.25*Math.sin(z*.043+1.4)}
 function slope(z){return (elevation(z+.4)-elevation(z-.4))/.8}
 function updateTrack(){
  const a=track.geometry.attributes.position.array,base=distance;
- for(let i=0;i<=190;i++){const wz=base-i*1.8,c=center(wz),y=elevation(wz),w=8.2;let k=i*6;
-  a[k]=c-w;a[k+1]=y+.025;a[k+2]=-i*1.8;
-  a[k+3]=c+w;a[k+4]=y+.025;a[k+5]=-i*1.8;
+ for(let i=0;i<=190;i++){const z=base-i*1.8;const c=center(z),y=elevation(z);const w=7.8+Math.min(2,Math.abs(slope(z))*.7);let k=i*6;
+ a[k]=c-w;a[k+1]=y;a[k+2]=-i*1.8;
+ a[k+3]=c+w;a[k+4]=y;a[k+5]=-i*1.8;
  }track.geometry.attributes.position.needsUpdate=true;track.geometry.computeVertexNormals();
- const banks=window.__slopeBanks||[];
- banks.forEach((mesh,side)=>{const v=mesh.geometry.attributes.position.array,nx=48,nw=12,sign=side===0?-1:1;
-  for(let iz=0;iz<=nx;iz++){const wz=base-iz*6.2,c=center(wz),ground=elevation(wz);
-   for(let ix=0;ix<=nw;ix++){const t=ix/nw,x=c+sign*(8.25+t*30),hill=ground+Math.sin(wz*.035+ix*.7)*.8+Math.cos(wz*.018+ix*.42)*1.5+t*t*2.2;const k=(iz*(nw+1)+ix)*3;v[k]=x;v[k+1]=hill;v[k+2]=-iz*6.2;}
-  }mesh.geometry.attributes.position.needsUpdate=true;mesh.geometry.computeVertexNormals();
- });
 }
-function makeTree(x,z,scale=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,1.4,5),trunkMat);trunk.position.y=.7;g.add(trunk);for(let j=0;j<3;j++){const cone=new THREE.Mesh(new THREE.ConeGeometry(1.15-j*.2,2.5,5),treeMat);cone.position.y=1.6+j*1.15;g.add(cone)}g.position.set(x,elevation(distance-z),z);g.scale.setScalar(scale);scene.add(g);trees.push(g)}
-function makeTrees(){for(let z=-20;z>-330;z-=12){const c=center(distance-z);makeTree(c-10-Math.random()*12,z,.75+Math.random()*.55);makeTree(c+10+Math.random()*12,z,.75+Math.random()*.55)}}
+function makeTree(x,z,scale=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,1.4,5),trunkMat);trunk.position.y=.7;g.add(trunk);for(let j=0;j<3;j++){const cone=new THREE.Mesh(new THREE.ConeGeometry(1.15-j*.2,2.5,5),treeMat);cone.position.y=1.6+j*1.15;g.add(cone)}g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);trees.push(g)}
+function makeTrees(){for(let z=-20;z>-330;z-=12){const c=center(distance+z);makeTree(c-11-Math.random()*12,z,.75+Math.random()*.55);makeTree(c+11+Math.random()*12,z,.75+Math.random()*.55)}}
 function makeSnow(){for(let i=0;i<180;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.035+Math.random()*.045,5,4),new THREE.MeshBasicMaterial({color:0xffffff}));m.position.set((Math.random()-.5)*45,Math.random()*22,-Math.random()*240);scene.add(m);snow.push(m)}}
-function spawnThing(kind,z){
- const wz=distance-z,x=center(wz)+(Math.random()-.5)*7,ground=elevation(wz);let mesh;
- if(kind==='rock'){
-  mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.8+Math.random()*.35,1),rockMat);
-  mesh.position.set(x,ground+.58,z);mesh.scale.y=.72;mesh.rotation.set(Math.random()*.2,Math.random(),Math.random()*.2);
- }else if(kind==='tree'){
-  const group=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.4,6),trunkMat);t.position.y=.7;group.add(t);
-  for(let j=0;j<3;j++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.05-j*.18,2.35,7),treeMat);c.position.y=1.55+j*1.02;group.add(c)}
-  group.position.set(x,ground,z);mesh=group;
- }else{
-  mesh=new THREE.Group();
-  const base=new THREE.Mesh(new THREE.BoxGeometry(8,.24,5.5),iceMat);base.position.y=.12;mesh.add(base);
-  const verts=new Float32Array([
-   -4,.24,-2.75, 4,.24,-2.75, -4,1.75,2.75, 4,1.75,2.75,
-   -4,.24,-2.75, -4,1.75,2.75, -4,.24,2.75,
-   4,.24,-2.75, 4,.24,2.75, 4,1.75,2.75
-  ]);
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(verts,3));geo.setIndex([0,1,2,1,3,2,4,5,6,7,8,9]);geo.computeVertexNormals();
-  const wedge=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xf7fcff,roughness:1,side:THREE.DoubleSide}));mesh.add(wedge);
-  mesh.position.set(center(wz),ground,z);
- }
- scene.add(mesh);(kind==='ramp'?ramps:obstacles).push({mesh,kind,z,x});
+function spawnThing(kind,z){const x=center(distance+z)+(Math.random()-.5)*8;let mesh;
+ if(kind==='rock'){mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.85+Math.random()*.45,0),rockMat);mesh.position.set(x,.55,z);mesh.rotation.set(Math.random(),Math.random(),Math.random());}
+ else if(kind==='tree'){const group=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,1.4,5),trunkMat);t.position.y=.7;group.add(t);for(let j=0;j<3;j++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.0-j*.18,2.4,5),treeMat);c.position.y=1.6+j*1.05;group.add(c)}group.position.set(x,0,z);mesh=group;}
+ else {mesh=new THREE.Group();const rampBase=new THREE.Mesh(new THREE.BoxGeometry(8,.45,5),iceMat);rampBase.position.y=.35;mesh.add(rampBase);const wedge=new THREE.Mesh(new THREE.ConeGeometry(4.2,1.35,4),snowMat);wedge.rotation.x=Math.PI/2;wedge.position.set(0,.85,-1.1);mesh.add(wedge);mesh.position.set(center(distance+z),0,z);}
+ scene.add(mesh);(kind==='ramp'?ramps:obstacles).push({mesh,kind,z,x,used:false});
 }
 function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,900)}
-function makeNoiseBuffer(ctx,seconds=2){
- const length=Math.floor(ctx.sampleRate*seconds),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
- for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(.65+.35*Math.sin(i*.013));
- return buffer;
-}
-function initAudio(){
- if(!soundOn)return;
- try{
-  audioCtx=audioCtx||new AudioContext();audioCtx.resume();
-  if(ambience)ambience.gain.gain.value=.018;
-  if(!ambience){
-   const src=audioCtx.createBufferSource();src.buffer=makeNoiseBuffer(audioCtx,3);src.loop=true;
-   const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=430;
-   const gain=audioCtx.createGain();gain.gain.value=.018;
-   src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);src.start();
-   ambience={src,gain,filter};
-  }
- }catch(e){}
-}
-function fx(type='soft'){
- if(!soundOn||!audioCtx)return;
- const src=audioCtx.createBufferSource();src.buffer=makeNoiseBuffer(audioCtx,.35);
- const filter=audioCtx.createBiquadFilter();filter.type='bandpass';
- filter.frequency.value=type==='impact'?240:type==='jump'?650:420;filter.Q.value=.7;
- const gain=audioCtx.createGain(),now=audioCtx.currentTime;
- gain.gain.setValueAtTime(type==='impact'?.16:.075,now);
- gain.gain.exponentialRampToValueAtTime(.001,now+(type==='impact'?.28:.16));
- src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);src.start();src.stop(now+.32);
-}
+function initAudio(){if(!soundOn)return;try{audioCtx=audioCtx||new AudioContext();audioCtx.resume();if(!ambience){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sawtooth';o.frequency.value=65;g.gain.value=.012;o.connect(g);g.connect(audioCtx.destination);o.start();ambience=g}}catch(e){}}
+function fx(freq=180,dur=.12){if(!soundOn||!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.06,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}
 function buzz(v=25){if(vibeOn&&navigator.vibrate)navigator.vibrate(v)}
-function start(){initAudio();state='playing';distance=0;runTime=0;speed=17;steer=0;target=0;jumpY=0;jumpV=0;airborne=false;spawn=1.4;rampSpawn=5;obstacles.forEach(o=>scene.remove(o.mesh));ramps.forEach(o=>scene.remove(o.mesh));obstacles=[];ramps=[];player.position.x=0;player.position.y=0;$('home').classList.add('hidden');$('gameover').classList.add('hidden');$('history').classList.add('hidden');$('hud').classList.remove('hidden');toast('Drag to steer · Double-tap to jump');updateTrack();clock.getDelta()}
-function jump(){if(state!=='playing'||airborne)return;airborne=true;jumpV=8.2;fx('jump');buzz(22)}
-function finish(){state='over';const m=Math.floor(distance);history.unshift({m,at:new Date().toLocaleDateString()});history=history.slice(0,20);localStorage.setItem('slopeRushHistory3D',JSON.stringify(history));if(m>best){best=m;localStorage.setItem('slopeRushBest3D',best)}$('resultText').textContent=`You travelled ${m} metres. Personal best: ${best} m.`;$('gameover').classList.remove('hidden');$('hud').classList.add('hidden');buzz([70,45,100]);fx('impact')}
+function start(){initAudio();state='playing';distance=0;runTime=0;speed=17;steer=0;target=0;jumpY=0;jumpV=0;airborne=false;spawn=1.4;rampSpawn=5;obstacles.forEach(o=>scene.remove(o.mesh));ramps.forEach(o=>scene.remove(o.mesh));obstacles=[];ramps=[];player.position.x=0;player.position.y=0;$('home').classList.add('hidden');$('gameover').classList.add('hidden');$('history').classList.add('hidden');$('hud').classList.remove('hidden');$('jumpHint').classList.remove('hidden');clock.getDelta()}
+function jump(){if(state!=='playing'||airborne)return;airborne=true;jumpV=9.8;fx(420,.16);buzz(22)}
+function finish(){state='over';const m=Math.floor(distance);history.unshift({m,at:new Date().toLocaleDateString()});history=history.slice(0,20);localStorage.setItem('slopeRushHistory3D',JSON.stringify(history));if(m>best){best=m;localStorage.setItem('slopeRushBest3D',best)}$('resultText').textContent=`You travelled ${m} metres. Personal best: ${best} m.`;$('gameover').classList.remove('hidden');$('hud').classList.add('hidden');$('jumpHint').classList.add('hidden');buzz([70,45,100]);fx(90,.35)}
 function update(dt){
  if(state!=='playing')return;runTime+=dt;speed=Math.min(32,17+runTime*.22);distance+=speed*dt;const dz=speed*dt;
  spawn-=dt;if(spawn<=0){spawnThing(Math.random()<.68?'rock':'tree',-170);spawn=Math.max(.65,1.55-runTime*.009)+Math.random()*.35}
  rampSpawn-=dt;if(rampSpawn<=0){spawnThing('ramp',-125);rampSpawn=10+Math.random()*7}
- for(const o of [...obstacles,...ramps]){o.z+=dz;o.mesh.position.z=o.z;o.mesh.position.x=o.kind==='ramp'?center(distance-o.z):o.x;
-  const ozWorld=distance-o.z,gy=elevation(ozWorld);
-  if(o.kind==='ramp')o.mesh.position.y=gy;
-  else if(o.kind==='rock')o.mesh.position.y=gy+.58;
-  else o.mesh.position.y=gy;if(o.kind==='ramp'&&o.z>3.8&&!o.used){o.used=true;if(!airborne){airborne=true;jumpV=7.6;fx('jump');buzz(18)}}}
+ for(const o of [...obstacles,...ramps]){o.z+=dz;o.mesh.position.z=o.z;o.mesh.position.x=o.kind==='ramp'?center(distance+o.z):o.x;if(o.kind==='ramp'&&o.z>3.8&&!o.used){o.used=true;if(!airborne){airborne=true;jumpV=8.4;fx(330,.14);buzz(18)}}}
  obstacles=obstacles.filter(o=>{if(o.z>10){scene.remove(o.mesh);return false}return true});ramps=ramps.filter(o=>{if(o.z>12){scene.remove(o.mesh);return false}return true});
- target=THREE.MathUtils.clamp(target,-5.45,5.45);steer+=(target-steer)*Math.min(1,dt*8);steer=THREE.MathUtils.clamp(steer,-5.65,5.65);player.position.x=steer;const worldZ=distance;
+ target=THREE.MathUtils.clamp(target,-6,6);steer+=(target-steer)*Math.min(1,dt*8);player.position.x=steer;const worldZ=distance;
  const groundY=elevation(worldZ);player.position.y=groundY+jumpY;player.position.z=4;
- if(airborne){jumpV-=22*dt;jumpY+=jumpV*dt;if(jumpY<=0){jumpY=0;jumpV=0;airborne=false;fx('soft');buzz([20,20,30])}}
+ if(airborne){jumpV-=19*dt;jumpY+=jumpV*dt;if(jumpY<=0){jumpY=0;jumpV=0;airborne=false;fx(130,.1);buzz([20,20,30])}}
  const c=center(worldZ);player.position.x+=c*.0;player.rotation.z=-((target-steer)*.07)-slope(worldZ)*.04;player.rotation.x=slope(worldZ)*.16;
- sled.rotation.x=airborne?THREE.MathUtils.lerp(sled.rotation.x,-.32,dt*5):THREE.MathUtils.lerp(sled.rotation.x,0,dt*7);
+ sled.rotation.x=airborne?-.22:0;
  shadow.position.set(center(worldZ)+steer,groundY+.035,4);shadow.scale.setScalar(1+Math.min(jumpY*.16,.8));shadow.material.opacity=Math.max(.07,.26-jumpY*.035);
- for(const o of obstacles){const lateral=Math.abs(o.mesh.position.x-(center(worldZ)+steer));if(Math.abs(o.z-4)<1.55&&lateral<1.5&&!(airborne&&o.kind==='rock')){finish();return}}
- for(const t of trees){t.position.y=elevation(distance-t.position.z);t.position.x=center(distance-t.position.z)+(t.position.x<center(distance-t.position.z)?-1:1)*Math.max(10,Math.abs(t.position.x-center(distance-t.position.z)));if(t.position.z>20){scene.remove(t);trees.splice(trees.indexOf(t),1);const z=-300-Math.random()*20;const c0=center(distance-z);t.position.set(c0+(Math.random()<.5?-1:1)*(10+Math.random()*12),elevation(distance-z),z);scene.add(t)}}
+ for(const o of obstacles){const lateral=Math.abs(o.mesh.position.x-(center(worldZ)+steer));if(Math.abs(o.z-4)<1.4&&lateral<1.45&&!(airborne&&o.kind==='rock')){finish();return}}
+ for(const t of trees){if(t.position.z>20){scene.remove(t);trees.splice(trees.indexOf(t),1);const z=-300-Math.random()*20;const c0=center(distance+z);t.position.set(c0+(Math.random()<.5?-1:1)*(12+Math.random()*10),0,z);scene.add(t)}}
  // update distant landscape with the endless track
- updateTrack();camera.position.set(center(worldZ)+steer*.28,groundY+7.0+jumpY*.22,13.5);camera.lookAt(center(worldZ+34),groundY+1.6+jumpY*.08,-28);camera.rotation.z=-slope(worldZ)*.055;
+ updateTrack();camera.position.set(center(worldZ)+steer*.35,groundY+7.4,13.5);camera.lookAt(center(worldZ+28),groundY+2,-24);camera.rotation.z=-slope(worldZ)*.035;
  player.position.x=center(worldZ)+steer;
  for(const s of snow){s.position.z+=dz*.65;if(s.position.z>15){s.position.z=-220-Math.random()*20;s.position.x=(Math.random()-.5)*45;s.position.y=Math.random()*22}}
  $('distance').textContent=Math.floor(distance);$('bestHud').textContent=best;
@@ -194,7 +126,7 @@ app.addEventListener('pointermove',e=>{if(down&&state==='playing')pointerX(e)});
 window.addEventListener('pointerup',()=>down=false);
 $('play').onclick=start;$('again').onclick=start;$('homeBtn').onclick=()=>{state='home';$('gameover').classList.add('hidden');$('home').classList.remove('hidden')};
 $('historyBtn').onclick=()=>{const list=$('historyList');list.innerHTML=history.length?history.map(h=>`<li><span>${h.at}</span><em>${h.m} m</em></li>`).join(''):'<li>No runs yet</li>';$('history').classList.remove('hidden')};$('closeHistory').onclick=()=>$('history').classList.add('hidden');
-$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent='SOUND: '+(soundOn?'ON':'OFF');if(soundOn)initAudio();else if(ambience)ambience.gain.gain.value=0};
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent='SOUND: '+(soundOn?'ON':'OFF');if(soundOn)initAudio();else if(ambience)ambience.gain.value=0};
 $('vibeBtn').onclick=()=>{vibeOn=!vibeOn;$('vibeBtn').textContent='VIBRATION: '+(vibeOn?'ON':'OFF')};
 init();if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
