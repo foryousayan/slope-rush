@@ -1,166 +1,118 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0c1c2a">
-<meta name="description" content="Slope Rush — an endless downhill sledding game.">
-<link rel="manifest" href="manifest.webmanifest">
-<title>Slope Rush</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#102538"><meta name="description" content="Slope Rush — endless downhill sledding.">
+<link rel="manifest" href="manifest.webmanifest"><title>Slope Rush 1.1</title>
 <style>
-:root{color-scheme:dark;--ink:#f4f8fb;--muted:#a9bdca;--panel:#132b3c;--accent:#8be3f3}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c1c2a;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
-body{display:flex;align-items:center;justify-content:center}
-#app{position:relative;width:100%;height:100%;max-width:560px;max-height:100dvh;background:#dceef5;overflow:hidden}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102538;color:#f5fbff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
+#app{position:relative;width:100%;height:100%;max-width:560px;margin:auto;overflow:hidden;background:#c9e2ed}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-.hud{position:absolute;inset:env(safe-area-inset-top) 0 auto 0;padding:16px 16px 0;display:flex;justify-content:space-between;pointer-events:none;z-index:2}
-.stat{background:#102b3bdc;border:1px solid #ffffff25;border-radius:13px;padding:8px 12px;min-width:105px;backdrop-filter:blur(6px)}
-.stat small{display:block;font-size:10px;letter-spacing:.13em;color:#b7d2df;font-weight:800}
-.stat strong{display:block;font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(#0b2233a8,#0b2233c9);z-index:5}
-.panel{width:min(100%,360px);background:#102b3bf2;border:1px solid #ffffff24;border-radius:22px;padding:26px 22px;box-shadow:0 20px 70px #06131e70;text-align:center}
-.logo{font-size:clamp(34px,10vw,48px);font-weight:950;letter-spacing:-.06em;line-height:1;color:#f5fbff}
-.logo span{color:#8be3f3}
-.tag{margin:9px 0 22px;color:#b7ced9;font-size:13px}
-button{border:0;border-radius:14px;padding:14px 18px;font:800 15px system-ui;cursor:pointer}
-.primary{width:100%;background:#8be3f3;color:#092333;box-shadow:0 5px 0 #4b9bab}
-.secondary{background:#ffffff12;color:#eaf6fb;border:1px solid #ffffff24}
-.actions{display:grid;gap:10px;margin-top:18px}
-.best{margin:18px 0 0;color:#b8d2de;font-size:13px}
-.best b{color:#fff;font-variant-numeric:tabular-nums}
-.hidden{display:none!important}
-.help{margin-top:16px;color:#a9c1ce;font-size:12px;line-height:1.5}
-.list{margin:15px 0 0;padding:0;list-style:none;text-align:left;max-height:210px;overflow:auto}
-.list li{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #ffffff15;color:#d9eaf1;font-size:14px}
-.list em{font-style:normal;color:#9fc7d7;font-variant-numeric:tabular-nums}
-#toast{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:3;background:#102b3be8;border:1px solid #ffffff2a;padding:8px 13px;border-radius:99px;color:#eaf8fc;font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
-@media(min-width:600px){#app{height:min(100dvh,900px);border-radius:18px;box-shadow:0 0 0 1px #ffffff18,0 20px 80px #0008}}
-</style>
-</head>
-<body>
-<main id="app" aria-label="Slope Rush game">
+.hud{position:absolute;top:env(safe-area-inset-top);left:0;right:0;padding:14px 14px 0;display:flex;justify-content:space-between;pointer-events:none}
+.stat{background:#102b3be8;border:1px solid #ffffff30;border-radius:12px;padding:7px 11px;min-width:102px;box-shadow:0 4px 14px #10253830}
+.stat small{display:block;font-size:10px;letter-spacing:.12em;color:#bad2df;font-weight:800}.stat strong{font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:#0b2037a8;z-index:5}
+.panel{width:min(100%,360px);padding:25px 22px;text-align:center;border-radius:22px;background:#102b3bf5;border:1px solid #ffffff30;box-shadow:0 22px 70px #06152280}
+.logo{font-size:clamp(36px,10vw,49px);font-weight:950;letter-spacing:-.065em;line-height:1}.logo span{color:#8be3f3}
+.tag{margin:9px 0 21px;color:#bad0dc;font-size:13px}
+button{border:0;border-radius:13px;padding:14px 18px;font:800 15px system-ui;cursor:pointer}.primary{width:100%;background:#8be3f3;color:#092333;box-shadow:0 4px 0 #4b9bab}.secondary{background:#ffffff12;color:#eaf6fb;border:1px solid #ffffff25}
+.actions{display:grid;gap:10px;margin-top:17px}.best{margin-top:17px;color:#b8d2de;font-size:13px}.best b{color:#fff}
+.help{margin-top:15px;color:#a9c1ce;font-size:12px;line-height:1.5}.hidden{display:none!important}
+.list{margin:14px 0 0;padding:0;list-style:none;text-align:left;max-height:220px;overflow:auto}.list li{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #ffffff15;font-size:14px}.list em{font-style:normal;color:#a6d8e6;font-variant-numeric:tabular-nums}
+#toast{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:3;background:#102b3be8;border:1px solid #ffffff2a;padding:8px 13px;border-radius:99px;color:#eaf8fc;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+@media(min-width:600px){#app{height:min(100dvh,900px);border-radius:18px;box-shadow:0 20px 80px #0008}}
+</style></head><body><main id="app">
 <canvas id="game"></canvas>
-<div class="hud hidden" id="hud">
-  <div class="stat"><small>DISTANCE</small><strong><span id="distance">0</span> m</strong></div>
-  <div class="stat" style="text-align:right"><small>BEST</small><strong><span id="bestHud">0</span> m</strong></div>
-</div>
-<div class="overlay" id="home">
- <section class="panel">
-  <div class="logo">SLOPE<span>RUSH</span></div>
-  <div class="tag">Find your line. Keep your balance. Keep going.</div>
-  <button class="primary" id="play">START SLEDding</button>
-  <div class="best">PERSONAL BEST &nbsp; <b id="bestHome">0 m</b></div>
-  <div class="actions"><button class="secondary" id="historyBtn">SCORE HISTORY</button></div>
-  <div class="help">Drag anywhere left or right to steer.<br>One crash ends the run.</div>
- </section>
-</div>
-<div class="overlay hidden" id="gameover">
- <section class="panel">
-  <div class="logo" style="font-size:35px">WIPE<span>OUT!</span></div>
-  <div class="tag">That was a rough landing.</div>
-  <div style="font-size:12px;color:#a9c1ce;letter-spacing:.12em">DISTANCE TRAVELLED</div>
-  <div style="font-size:46px;font-weight:950;margin:3px 0 8px"><span id="finalDistance">0</span><small style="font-size:18px"> m</small></div>
-  <div class="best" id="newBest"></div>
-  <div class="actions"><button class="primary" id="retry">RIDE AGAIN</button><button class="secondary" id="homeBtn">HOME</button></div>
- </section>
-</div>
-<div class="overlay hidden" id="history">
- <section class="panel">
-  <div class="logo" style="font-size:34px">YOUR <span>RUNS</span></div>
-  <div class="tag">Recent downhill distances</div>
-  <ul class="list" id="historyList"></ul>
-  <div class="best" id="historyEmpty">Your first run is waiting.</div>
-  <div class="actions"><button class="secondary" id="closeHistory">BACK</button></div>
- </section>
-</div>
-<div id="toast">Drag to steer</div>
-</main>
+<div class="hud hidden" id="hud"><div class="stat"><small>DISTANCE</small><strong><span id="distance">0</span> m</strong></div><div class="stat" style="text-align:right"><small>BEST</small><strong><span id="bestHud">0</span> m</strong></div></div>
+<div class="overlay" id="home"><section class="panel"><div class="logo">SLOPE<span>RUSH</span></div><div class="tag">A winding mountain. One sled. No second chances.</div><button class="primary" id="play">START SLEDding</button><div class="best">PERSONAL BEST &nbsp;<b id="bestHome">0 m</b></div><div class="actions"><button class="secondary" id="historyBtn">SCORE HISTORY</button></div><div class="help">Drag left or right to steer.<br>Stay on the slope. Avoid trees and rocks.</div></section></div>
+<div class="overlay hidden" id="gameover"><section class="panel"><div class="logo" style="font-size:36px">WIPE<span>OUT!</span></div><div class="tag">The mountain wins this round.</div><div style="font-size:11px;color:#b4cbd8;letter-spacing:.13em">DISTANCE TRAVELLED</div><div style="font-size:47px;font-weight:950;margin:3px 0 7px"><span id="finalDistance">0</span><small style="font-size:18px"> m</small></div><div class="best" id="newBest"></div><div class="actions"><button class="primary" id="retry">RIDE AGAIN</button><button class="secondary" id="homeBtn">HOME</button></div></section></div>
+<div class="overlay hidden" id="history"><section class="panel"><div class="logo" style="font-size:34px">YOUR <span>RUNS</span></div><div class="tag">Recent downhill distances</div><ul class="list" id="historyList"></ul><div class="best" id="historyEmpty">Your first run is waiting.</div><div class="actions"><button class="secondary" id="closeHistory">BACK</button></div></section></div><div id="toast">Drag to steer</div></main>
 <script>
 (()=>{
 'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const $=id=>document.getElementById(id);
-const STORE='slopeRushScores_v1';
-let W=0,H=0,dpr=1,state='home',last=0,elapsed=0,distance=0,best=0,playerX=.5,targetX=.5,obstacles=[],spawnTimer=0,snow=[],shake=0;
-let pointerDown=false;
-function readScores(){try{return JSON.parse(localStorage.getItem(STORE)||'[]').filter(x=>Number.isFinite(x.distance));}catch{return[]}}
-function writeScore(m){const scores=readScores();scores.unshift({distance:m,date:new Date().toISOString()});localStorage.setItem(STORE,JSON.stringify(scores.slice(0,50)));best=Math.max(best,m);updateBest();}
-function updateBest(){const scores=readScores();best=scores.reduce((a,b)=>Math.max(a,b.distance),0);$('bestHome').textContent=best.toLocaleString()+' m';$('bestHud').textContent=best.toLocaleString();}
-function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);snow=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,s:1+Math.random()*2,a:.2+Math.random()*.5}));}
-window.addEventListener('resize',resize);resize();updateBest();
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+const KEY='slopeRushScores_v1';let W=0,H=0,dpr=1,state='home',last=0,time=0,dist=0,best=0,player=.5,target=.5,obstacles=[],spawn=0,particles=[],pointer=false,curveSeed=0,jump=0,jumpPhase=0,crashFlash=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function roadAt(t){ // t: 0 horizon -> 1 foreground
- const half=W*(.055+.47*t),center=W*.5+Math.sin(elapsed*.22+t*3)*W*.055*t;
- return {left:center-half,right:center+half,center,half};
+const scores=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]').filter(x=>Number.isFinite(x.distance))}catch{return[]}};
+function updateBest(){best=scores().reduce((m,s)=>Math.max(m,s.distance),0);$('bestHome').textContent=best.toLocaleString()+' m';$('bestHud').textContent=best.toLocaleString()}
+function saveScore(n){let a=scores();a.unshift({distance:n,date:new Date().toISOString()});localStorage.setItem(KEY,JSON.stringify(a.slice(0,50)));updateBest()}
+function resize(){let r=canvas.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+window.addEventListener('resize',resize);resize();updateBest();
+const horizon=()=>H*.30, playerY=()=>H*.805;
+function bend(z){ // flowing turns in the mountain path; strongest near the rider
+ return Math.sin(time*.34+z*3.0+curveSeed)*.12*z + Math.sin(time*.19+z*6.2)*.035*z;
 }
-function start(){state='playing';elapsed=0;distance=0;playerX=.5;targetX=.5;obstacles=[];spawnTimer=.65;shake=0;last=performance.now();$('home').classList.add('hidden');$('gameover').classList.add('hidden');$('history').classList.add('hidden');$('hud').classList.remove('hidden');$('distance').textContent='0';$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,1500);requestAnimationFrame(loop);}
-function finish(){if(state!=='playing')return;state='gameover';const score=Math.floor(distance);const old=best;writeScore(score);$('finalDistance').textContent=score.toLocaleString();$('newBest').textContent=score>old?'✦ NEW PERSONAL BEST!':'PERSONAL BEST: '+best.toLocaleString()+' m';$('hud').classList.add('hidden');$('gameover').classList.remove('hidden');}
-function spawn(){const lane=.13+Math.random()*.74;obstacles.push({x:lane,z:0,type:Math.random()<.7?'tree':'rock',scale:.65+Math.random()*.45});}
-function pathPoint(x,z){const road=roadAt(z);return road.left+(road.right-road.left)*x;}
-function drawBackground(dt){
- const sky=ctx.createLinearGradient(0,0,0,H*.55);sky.addColorStop(0,'#9bc9df');sky.addColorStop(1,'#e8f5f8');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // distant mountain ridges
- ctx.fillStyle='#b7d5e1';ctx.beginPath();ctx.moveTo(0,H*.34);for(let x=0;x<=W;x+=W/8)ctx.lineTo(x,H*(.22+Math.sin(x*.018)*.045));ctx.lineTo(W,H*.48);ctx.lineTo(0,H*.48);ctx.fill();
- ctx.fillStyle='#f8fcfd';ctx.beginPath();ctx.moveTo(0,H*.35);ctx.lineTo(W*.18,H*.19);ctx.lineTo(W*.31,H*.32);ctx.lineTo(W*.53,H*.14);ctx.lineTo(W*.73,H*.31);ctx.lineTo(W*.9,H*.2);ctx.lineTo(W,H*.31);ctx.lineTo(W,H*.56);ctx.lineTo(0,H*.56);ctx.fill();
- // snow field
- ctx.fillStyle='#eaf5f8';ctx.fillRect(0,H*.38,W,H*.62);
- // trees at far sides
- for(let i=0;i<12;i++){const y=(i/12)*H*.72+H*.28;const s=.18+(y/H)*.55;drawPine((i%2?W*.04:W*.96)+(Math.sin(i*8)*W*.025),y,s,'#7197a5');}
- // downhill track with perspective
- const top=roadAt(0),bottom=roadAt(1);
- ctx.fillStyle='#d4e8ef';ctx.beginPath();ctx.moveTo(top.left,H*.37);ctx.lineTo(top.right,H*.37);ctx.lineTo(bottom.right,H);ctx.lineTo(bottom.left,H);ctx.closePath();ctx.fill();
- // track edges
- ctx.strokeStyle='#bdd8e2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(top.left,H*.37);ctx.lineTo(bottom.left,H);ctx.moveTo(top.right,H*.37);ctx.lineTo(bottom.right,H);ctx.stroke();
- // faint wind / snow streaks
- ctx.strokeStyle='#ffffff99';ctx.lineWidth=1;
- for(const p of snow){p.y+=dt*(25+distance*.025);if(p.y>H){p.y=H*.3;p.x=Math.random()*W;}ctx.globalAlpha=p.a;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-3,p.y+8);ctx.stroke();}ctx.globalAlpha=1;
+function road(z){const y=horizon()+z*(H-horizon());const half=W*(.075+.39*z);const center=W*.5+bend(z)*W;return {y,half,center,left:center-half,right:center+half}}
+function project(o){const r=road(o.z);return {x:r.center+(o.lane-.5)*2*r.half,y:r.y,scale:.22+.95*o.z}}
+function start(){state='playing';time=0;dist=0;player=.5;target=.5;obstacles=[];particles=[];spawn=.8;jump=0;jumpPhase=0;crashFlash=0;last=performance.now();['home','gameover','history'].forEach(id=>$(id).classList.add('hidden'));$('hud').classList.remove('hidden');$('distance').textContent='0';$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,1400);requestAnimationFrame(loop)}
+function finish(){if(state!=='playing')return;state='gameover';const n=Math.floor(dist),old=best;saveScore(n);$('finalDistance').textContent=n.toLocaleString();$('newBest').textContent=n>old?'✦ NEW PERSONAL BEST!':'PERSONAL BEST: '+best.toLocaleString()+' m';$('hud').classList.add('hidden');$('gameover').classList.remove('hidden')}
+function spawnObstacle(){let lane=.12+Math.random()*.76;obstacles.push({lane,z:0,type:Math.random()<.67?'tree':'rock',w:.8+Math.random()*.35})}
+function addSnow(x,y,n){for(let i=0;i<n;i++)particles.push({x:x+(Math.random()-.5)*12,y:y+Math.random()*8,vx:(Math.random()-.5)*65,vy:35+Math.random()*90,life:.25+Math.random()*.35})}
+function drawPine(x,y,s){ctx.save();ctx.translate(x,y);ctx.fillStyle='#694f40';ctx.fillRect(-3*s,4*s,6*s,14*s);ctx.fillStyle='#245b4e';for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(0,(-35+k*14)*s);ctx.lineTo(-19*s,(5+k*12)*s);ctx.lineTo(19*s,(5+k*12)*s);ctx.closePath();ctx.fill()}ctx.fillStyle='#dff2f4';ctx.beginPath();ctx.moveTo(-7*s,-20*s);ctx.lineTo(0,-35*s);ctx.lineTo(7*s,-20*s);ctx.fill();ctx.restore()}
+function background(dt){
+ const sky=ctx.createLinearGradient(0,0,0,H*.55);sky.addColorStop(0,'#82b8d0');sky.addColorStop(1,'#e5f3f6');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // layered mountain silhouettes
+ ctx.fillStyle='#91b8c8';ctx.beginPath();ctx.moveTo(0,H*.36);for(let x=0;x<=W;x+=W/7)ctx.lineTo(x,H*(.17+Math.sin(x*.014+1)*.065));ctx.lineTo(W,H*.48);ctx.lineTo(0,H*.48);ctx.fill();
+ ctx.fillStyle='#edf7f8';ctx.beginPath();ctx.moveTo(0,H*.34);ctx.lineTo(W*.17,H*.16);ctx.lineTo(W*.31,H*.29);ctx.lineTo(W*.53,H*.11);ctx.lineTo(W*.75,H*.30);ctx.lineTo(W*.91,H*.17);ctx.lineTo(W,H*.28);ctx.lineTo(W,H*.48);ctx.lineTo(0,H*.48);ctx.fill();
+ ctx.fillStyle='#d7eaf0';ctx.fillRect(0,H*.34,W,H*.66);
+ // banks and road shape, curved in perspective
+ const a=road(0),b=road(1);ctx.fillStyle='#c3dce5';ctx.beginPath();ctx.moveTo(a.left-10,H*.3);ctx.lineTo(a.right+10,H*.3);ctx.lineTo(b.right+W*.06,H);ctx.lineTo(b.left-W*.06,H);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f7fcfd';ctx.beginPath();ctx.moveTo(a.left,H*.3);ctx.lineTo(a.right,H*.3);for(let i=1;i<=24;i++){let r=road(i/24);ctx.lineTo(r.right,r.y)}for(let i=24;i>=0;i--){let r=road(i/24);ctx.lineTo(r.left,r.y)}ctx.closePath();ctx.fill();
+ // subtle slope texture streaks that flow toward rider
+ ctx.strokeStyle='#c3dce5';ctx.lineWidth=1;
+ for(let i=0;i<13;i++){let z=((i/13+time*.23)%1),r=road(z),y=r.y;let x=r.left+Math.random()*.0+(i%2?r.half*.22:-r.half*.22)+r.center;ctx.globalAlpha=.18+z*.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(i%2?1:-1)*(3+z*8),y+5+z*18);ctx.stroke()}ctx.globalAlpha=1;
+ // trees on mountain shoulders, not falling into the track
+ for(let i=0;i<13;i++){let z=((i/13+time*.12)%1),r=road(z),s=.18+z*.55;drawPine(r.left-18-z*24,r.y+3,s);drawPine(r.right+18+z*24,r.y+3,s*.9)}
 }
-function drawPine(x,y,s,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y-38*s);ctx.lineTo(x-18*s,y+4*s);ctx.lineTo(x+18*s,y+4*s);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(x,y-24*s);ctx.lineTo(x-23*s,y+18*s);ctx.lineTo(x+23*s,y+18*s);ctx.closePath();ctx.fill();ctx.fillStyle='#806f60';ctx.fillRect(x-3*s,y+14*s,6*s,10*s);}
-function drawObstacle(o){const y=H*(.37+o.z*.69),x=pathPoint(o.x,o.z),s=.18+o.z*.95;
- if(o.type==='tree'){drawPine(x,y,s*o.scale,'#245b55');ctx.fillStyle='#d9edf2';ctx.beginPath();ctx.ellipse(x,y+10*s,20*s,5*s,0,0,Math.PI*2);ctx.fill();}
- else{ctx.fillStyle='#758c99';ctx.beginPath();ctx.moveTo(x-18*s,y+12*s);ctx.lineTo(x-11*s,y-7*s);ctx.lineTo(x+3*s,y-15*s);ctx.lineTo(x+18*s,y+8*s);ctx.lineTo(x+14*s,y+15*s);ctx.closePath();ctx.fill();ctx.fillStyle='#a9bdc7';ctx.beginPath();ctx.moveTo(x-8*s,y-5*s);ctx.lineTo(x+3*s,y-15*s);ctx.lineTo(x+10*s,y-2*s);ctx.closePath();ctx.fill();}
- return {x,y,r:(o.type==='tree'?14:17)*s};
-}
-function drawSled(){const x=W*playerX,y=H*.81;ctx.save();ctx.translate(x,y);ctx.rotate((targetX-playerX)*-.3);
- // shadow
- ctx.fillStyle='#526e7b55';ctx.beginPath();ctx.ellipse(0,15,27,9,0,0,Math.PI*2);ctx.fill();
- // sled runners
- ctx.strokeStyle='#754a2b';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-17,4);ctx.quadraticCurveTo(-20,17,0,19);ctx.quadraticCurveTo(20,17,17,4);ctx.stroke();
- ctx.fillStyle='#bd633c';ctx.beginPath();ctx.moveTo(-18,0);ctx.quadraticCurveTo(0,-9,18,0);ctx.lineTo(12,10);ctx.quadraticCurveTo(0,14,-12,10);ctx.closePath();ctx.fill();
- // rider head and jacket
- ctx.fillStyle='#243e55';ctx.beginPath();ctx.ellipse(0,-16,10,12,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#f0bd91';ctx.beginPath();ctx.arc(0,-29,8,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#e8f4f8';ctx.beginPath();ctx.arc(0,-32,9,Math.PI,Math.PI*2);ctx.fill();
+function drawObstacle(o){const p=project(o),s=p.scale*o.w;ctx.save();ctx.translate(p.x,p.y);
+ ctx.fillStyle='#4b657255';ctx.beginPath();ctx.ellipse(0,7*s,19*s,6*s,0,0,Math.PI*2);ctx.fill();
+ if(o.type==='tree'){drawPine(0,-8*s, s*1.05)}else{ctx.fillStyle='#718994';ctx.beginPath();ctx.moveTo(-19*s,7*s);ctx.lineTo(-13*s,-10*s);ctx.lineTo(1*s,-18*s);ctx.lineTo(18*s,-3*s);ctx.lineTo(15*s,8*s);ctx.closePath();ctx.fill();ctx.fillStyle='#c5d9df';ctx.beginPath();ctx.moveTo(-8*s,-8*s);ctx.lineTo(1*s,-18*s);ctx.lineTo(9*s,-5*s);ctx.closePath();ctx.fill()}
+ ctx.restore();return p}
+function drawRider(dt){const r=road(1),x=r.left+player*(r.right-r.left),y=playerY()-jump*H*.13;
+ // snow spray trails
+ ctx.fillStyle='#ffffff9c';ctx.beginPath();ctx.ellipse(x,y+25,25,8,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#b6d7e3';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-17,y+12);ctx.lineTo(x-25,y+35);ctx.moveTo(x+17,y+12);ctx.lineTo(x+25,y+35);ctx.stroke();
+ ctx.save();ctx.translate(x,y);ctx.rotate(clamp((target-player)*1.6,-.32,.32));
+ // sled, boots, jacket, helmet: readable silhouette
+ ctx.fillStyle='#8c4c32';ctx.beginPath();ctx.moveTo(-21,5);ctx.quadraticCurveTo(-24,21,0,24);ctx.quadraticCurveTo(24,21,21,5);ctx.lineTo(14,1);ctx.quadraticCurveTo(0,8,-14,1);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#e7b16f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-18,15);ctx.quadraticCurveTo(0,28,18,15);ctx.stroke();
+ ctx.fillStyle='#233d55';ctx.beginPath();ctx.ellipse(0,-8,12,17,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f0bd91';ctx.beginPath();ctx.arc(0,-26,8,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#eaf7fa';ctx.beginPath();ctx.arc(0,-29,9,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-8,-29,16,4);
  ctx.restore();
 }
-function render(dt){
- drawBackground(dt);
- // distant trail marker dashes
- ctx.strokeStyle='#c0dce5';ctx.lineWidth=2;for(let i=0;i<8;i++){const z=((i/8+elapsed*.17)%1);const r=roadAt(z);const y=H*(.37+z*.69);ctx.globalAlpha=.12+z*.2;ctx.beginPath();ctx.moveTo(r.center-2,y);ctx.lineTo(r.center+2,y);ctx.stroke();}ctx.globalAlpha=1;
- for(const o of obstacles)drawObstacle(o);
- drawSled();
+function render(dt){background(dt);
+ // ridge / bump bands provide slope depth and terrain movement
+ for(let i=0;i<4;i++){let z=((i/4+time*.28)%1),r=road(z);ctx.strokeStyle='#ffffff65';ctx.lineWidth=1+z*2;ctx.beginPath();ctx.moveTo(r.left+8,r.y);ctx.quadraticCurveTo(r.center,r.y+z*7,r.right-8,r.y);ctx.stroke()}
+ obstacles.sort((a,b)=>a.z-b.z).forEach(drawObstacle);drawRider(dt);
+ particles.forEach(p=>{ctx.globalAlpha=clamp(p.life*2,0,1);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+ if(crashFlash>0){ctx.fillStyle=`rgba(255,255,255,${crashFlash*.35})`;ctx.fillRect(0,0,W,H)}
 }
 function update(dt){
- elapsed+=dt;const speed=0.25+Math.min(elapsed*.006,0.48);distance+=dt*(13+speed*34);$('distance').textContent=Math.floor(distance).toLocaleString();
- playerX+=(targetX-playerX)*Math.min(1,dt*9);playerX=clamp(playerX,.055,.945);
- spawnTimer-=dt;if(spawnTimer<=0){spawn();spawnTimer=Math.max(.48,1.15-elapsed*.004)+Math.random()*.3;}
- for(const o of obstacles)o.z+=dt*speed*.75;
- obstacles=obstacles.filter(o=>o.z<1.15);
- for(const o of obstacles){if(o.z>.84&&o.z<1.04){const ox=pathPoint(o.x,o.z);const oy=H*(.37+o.z*.69);const px=W*playerX,py=H*.81;const radius=o.type==='tree'?21:19;if(Math.hypot(ox-px,oy-py)<radius+14){finish();return;}}}
+ time+=dt;
+ const speed=0.28+Math.min(time*.009,0.68); // clear, gradual acceleration
+ const metresPerSec=17+Math.min(time*1.15,48);dist+=dt*metresPerSec;$('distance').textContent=Math.floor(dist).toLocaleString();
+ player+=(target-player)*Math.min(1,dt*8);
+ const roadNow=road(1); // stay within mountain banks
+ const edge=clamp((player-.5)*2,-1,1);if(player<.015||player>.985)finish();
+ // Terrain undulations: small automatic hops, purely visual and brief
+ jumpPhase+=dt*(1.1+speed*.5);const bump=Math.max(0,Math.sin(jumpPhase*1.7)-.94);jump=bump*1.7;
+ // spawn rate increases with speed and distance
+ spawn-=dt;if(spawn<=0){spawnObstacle();spawn=Math.max(.42,1.12-time*.0045)+Math.random()*.22}
+ for(const o of obstacles)o.z+=dt*speed*.72;
+ // Collision is evaluated exactly at the rider's depth, using the same perspective projection used to draw obstacles.
+ const playerScreenX=roadNow.left+player*(roadNow.right-roadNow.left);
+ for(const o of obstacles){if(o.z>=.69&&o.z<=.78){const p=project(o);const horizontal=Math.abs(p.x-playerScreenX);const hitRadius=(o.type==='tree'?18:20)*p.scale+18;const vertical=Math.abs(p.y-playerY());if(horizontal<hitRadius&&vertical<Math.max(25,34*p.scale)){finish();return}}}
+ obstacles=obstacles.filter(o=>o.z<1.12);
+ particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);
+ // continuous powder behind the sled
+ const sx=playerScreenX; if(Math.random()<.65)addSnow(sx,playerY()+18,1);
 }
-function loop(now){if(state!=='playing')return;const dt=Math.min((now-last)/1000,.04);last=now;update(dt);render(dt);if(state==='playing')requestAnimationFrame(loop);}
-function pointer(e){const r=canvas.getBoundingClientRect();targetX=clamp((e.clientX-r.left)/r.width,.06,.94);}
-canvas.addEventListener('pointerdown',e=>{if(state==='playing'){pointerDown=true;pointer(e);canvas.setPointerCapture(e.pointerId);}});
-canvas.addEventListener('pointermove',e=>{if(pointerDown&&state==='playing')pointer(e);});
-canvas.addEventListener('pointerup',()=>pointerDown=false);canvas.addEventListener('pointercancel',()=>pointerDown=false);
-function showHistory(){const scores=readScores();$('historyList').innerHTML='';scores.forEach((s,i)=>{const li=document.createElement('li');const date=new Date(s.date);li.innerHTML='<span>Run '+(i+1)+' · '+date.toLocaleDateString()+'</span><em>'+Math.floor(s.distance).toLocaleString()+' m</em>';$('historyList').appendChild(li);});$('historyEmpty').classList.toggle('hidden',scores.length>0);$('history').classList.remove('hidden');}
-$('play').addEventListener('click',start);$('retry').addEventListener('click',start);
-$('homeBtn').addEventListener('click',()=>{$('gameover').classList.add('hidden');$('home').classList.remove('hidden');updateBest();});
-$('historyBtn').addEventListener('click',showHistory);$('closeHistory').addEventListener('click',()=>$('history').classList.add('hidden'));
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing'){state='paused';finish();}});
-render(0);
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+function loop(now){if(state!=='playing')return;let dt=Math.min((now-last)/1000,.04);last=now;update(dt);render(dt);if(state==='playing')requestAnimationFrame(loop)}
+function steer(e){const rect=canvas.getBoundingClientRect();const r=road(1);const px=clamp((e.clientX-rect.left)/rect.width,0,1);const normalized=(px*W-r.left)/(r.right-r.left);target=clamp(normalized,.025,.975)}
+canvas.addEventListener('pointerdown',e=>{if(state==='playing'){pointer=true;canvas.setPointerCapture(e.pointerId);steer(e)}});canvas.addEventListener('pointermove',e=>{if(pointer&&state==='playing')steer(e)});canvas.addEventListener('pointerup',()=>pointer=false);canvas.addEventListener('pointercancel',()=>pointer=false);
+function history(){let a=scores();$('historyList').innerHTML='';a.forEach((s,i)=>{let li=document.createElement('li'),d=new Date(s.date);li.innerHTML='<span>Run '+(i+1)+' · '+d.toLocaleDateString()+'</span><em>'+Math.floor(s.distance).toLocaleString()+' m</em>';$('historyList').appendChild(li)});$('historyEmpty').classList.toggle('hidden',a.length>0);$('history').classList.remove('hidden')}
+$('play').onclick=start;$('retry').onclick=start;$('homeBtn').onclick=()=>{$('gameover').classList.add('hidden');$('home').classList.remove('hidden');updateBest()};$('historyBtn').onclick=history;$('closeHistory').onclick=()=>$('history').classList.add('hidden');
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')finish()});
+render(0);if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
-</script>
-</body>
-</html>
+</script></body></html>
