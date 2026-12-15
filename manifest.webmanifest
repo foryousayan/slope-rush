@@ -1,11 +1,10 @@
 {
-  "name": "Slope Rush",
+  "name": "Slope Rush 3D",
   "short_name": "Slope Rush",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#102538",
   "theme_color": "#102538",
-  "orientation": "portrait",
   "icons": [
     {
       "src": "icon.svg",
