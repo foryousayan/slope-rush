@@ -1,22 +1,24 @@
-SLOPE RUSH 2.0 — 3D REBUILD
+SLOPE RUSH 3.0 — GAMIFIED ALPINE EDITION (MOBILE PWA)
 
-This version replaces the previous 2D canvas renderer with a real-time Three.js 3D scene.
+What's New in 3.0:
+- Fixed boot initialization order (trailMat/edgeMat TDZ crash) and unified forward world-distance coordinates across track, snowbanks, player, ramps, and scenery.
+- Rebuilt mobile controls with smooth incremental Relative Drag steering (zero tap-swerve!) plus both Swipe-Up and Double-Tap for jumping & mid-air 360 tricks.
+- True physical ramp ride-up geometry oriented downhill and aligned to curve tangents.
+- Gamified scoring & progression:
+  * Score + Combo Multiplier (x1 to x5) built via Slalom Gates, Near-Misses, and Air Tricks.
+  * Collectible Gold Coins banked permanently in localStorage.
+  * Sled Garage with 5 unlockable sleds, custom colorways, and balanced perks.
+  * Ice Turbo Boost strips and Shield Crystal pickups.
+- Visual & Audio upgrades:
+  * Antialiased rendering, winter sun & sky backdrop, frosted snow-capped pine trees, trail edge poles, articulated rider with animated wind scarf, and pooled snow/spark particles.
+  * Crash tumble + screen shake sequence before Game Over.
+  * Speed-reactive carving wind audio and melodic Web Audio synth SFX.
+  * Offline PWA caching including Three.js CDN module.
 
-DEPLOYMENT
-Upload index.html, manifest.webmanifest, icon.svg and sw.js to the same GitHub Pages folder. The page imports Three.js 0.160.0 from jsDelivr, so the first load requires an internet connection. After the library is cached by the browser, normal repeat visits may work offline subject to browser cache behaviour.
+Mobile Controls:
+- Slide thumb left/right anywhere to steer (relative drag).
+- Swipe up OR double-tap anywhere to jump.
+- Swipe up OR double-tap while high in the air to perform a 360 Flip Trick!
 
-CONTROLS
-- Drag left/right anywhere to steer.
-- Double-tap anywhere to jump voluntarily at any time.
-- Snow ramps launch the sled automatically.
-- Rocks can be cleared while airborne; trees remain dangerous.
-
-FEATURES
-- 3D perspective camera, 3D track geometry, rolling elevation, curved route, trees, rocks, ramps, snow particles, airborne shadow.
-- Progressive speed and obstacle frequency.
-- Sound effects and vibration toggles.
-- Local best score and run history.
-- No accounts, ads, analytics or backend.
-
-IMPORTANT
-This is the first 3D prototype. Please test on Android Chrome and report frame rate, perspective, steering feel, jump feel, and any collision issues. Score history is stored locally in this browser. Do not clear site data if you want to preserve it.
+Deployment:
+Extract index.html, manifest.webmanifest, icon.svg, and sw.js into your GitHub Pages folder.

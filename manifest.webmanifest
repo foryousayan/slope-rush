@@ -1,10 +1,12 @@
 {
-  "name": "Slope Rush 3D",
+  "name": "Slope Rush 3.0 \u2014 Alpine Edition",
   "short_name": "Slope Rush",
+  "description": "3D endless downhill sledding with combos, tricks, boost pads, and unlockable sleds.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#102538",
-  "theme_color": "#102538",
+  "orientation": "portrait",
+  "background_color": "#0d2235",
+  "theme_color": "#0d2235",
   "icons": [
     {
       "src": "icon.svg",
