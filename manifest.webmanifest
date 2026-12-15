@@ -1,0 +1,17 @@
+{
+  "name": "Slope Rush",
+  "short_name": "Slope Rush",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c1c2a",
+  "theme_color": "#0c1c2a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
